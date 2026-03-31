@@ -1,0 +1,23 @@
+# Root .gitignore for API Rate Limiter System
+
+# 1. Java / Spring Boot
+applimit/target/
+applimit/.mvn/wrapper/maven-wrapper.jar
+applimit/compile_output.txt
+# Optional: If you want to hide your DB credentials, uncomment below:
+# applimit/src/main/resources/application.properties
+
+# 2. Next.js / Frontend
+springboot-ui/node_modules/
+springboot-ui/.next/
+springboot-ui/out/
+springboot-ui/build/
+springboot-ui/.env*
+springboot-ui/next-env.d.ts
+
+# 3. Global OS/IDE Files
+.DS_Store
+.vscode/
+.idea/
+*.log
+Thumbs.db
