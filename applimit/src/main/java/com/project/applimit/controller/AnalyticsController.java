@@ -33,4 +33,9 @@ public class AnalyticsController {
     public ResponseEntity<Map<String, Object>> getSummary() {
         return ResponseEntity.ok(logService.getAnalyticsSummary(getCurrentUser()));
     }
+
+    @GetMapping("/graph")
+    public ResponseEntity<List<Map<String, Object>>> getGraph() {
+        return ResponseEntity.ok(logService.getHourlyStats(getCurrentUser()));
+    }
 }

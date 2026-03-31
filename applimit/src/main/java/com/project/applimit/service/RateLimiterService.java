@@ -24,17 +24,18 @@ public class RateLimiterService {
         }
 
         if (ruleOpt.isEmpty()) {
-            // Default: 100 requests per 60 seconds if no rule exists
-            return checkLimit(user, 100, 60);
+            // Default fallback if no rules exist at all
+            return checkLimit(user, endpoint, 100, 60);
         }
 
         RateLimitRule rule = ruleOpt.get();
-        return checkLimit(user, rule.getLimitCount(), rule.getTimeWindow());
+        return checkLimit(user, endpoint, rule.getLimitCount(), rule.getTimeWindow());
     }
 
-    private boolean checkLimit(User user, int limit, int windowSeconds) {
+    private boolean checkLimit(User user, String endpoint, int limit, int windowSeconds) {
         LocalDateTime since = LocalDateTime.now().minusSeconds(windowSeconds);
-        long count = requestLogRepository.countByUserAndTimestampAfter(user, since);
+        // Only count NON-BLOCKED requests (exclude 429) so failed attempts don't penalize the user
+        long count = requestLogRepository.countByUserAndEndpointAndTimestampAfter(user, endpoint, since);
         return count < limit;
     }
 

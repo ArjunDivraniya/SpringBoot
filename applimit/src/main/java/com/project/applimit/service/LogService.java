@@ -43,4 +43,33 @@ public class LogService {
         
         return summary;
     }
+
+    public List<Map<String, Object>> getHourlyStats(User user) {
+        LocalDateTime twentyFourHoursAgo = LocalDateTime.now().minusHours(24);
+        List<RequestLog> logs = requestLogRepository.findByUserOrderByTimestampDesc(user);
+        
+        // Group logs by hour for the last 24 hours
+        Map<Integer, Long> hourlyCounts = new HashMap<>();
+        for (int i = 0; i < 24; i++) {
+            hourlyCounts.put(LocalDateTime.now().minusHours(i).getHour(), 0L);
+        }
+
+        logs.stream()
+            .filter(l -> l.getTimestamp().isAfter(twentyFourHoursAgo))
+            .forEach(l -> {
+                int hour = l.getTimestamp().getHour();
+                hourlyCounts.put(hour, hourlyCounts.getOrDefault(hour, 0L) + 1);
+            });
+
+        // Convert to sorted list of maps for frontend [{hour: 12, count: 5}, ...]
+        return hourlyCounts.entrySet().stream()
+            .sorted(Map.Entry.comparingByKey())
+            .map(e -> {
+                Map<String, Object> map = new HashMap<>();
+                map.put("hour", e.getKey());
+                map.put("count", e.getValue());
+                return map;
+            })
+            .collect(java.util.stream.Collectors.toList());
+    }
 }
